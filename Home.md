@@ -9,7 +9,11 @@ Ultra League runs with `--cp 2500`.
 ## The pipeline
 
 1. **Import** your collection CSV into normalized Pokemon (species, IVs,
-   shadow/purified/lucky/Best Buddy flags).
+   shadow/purified/lucky/Best Buddy flags). To make the CSV, record a video
+   of all your Pokemon with the appraisal panel open and run it through the
+   importer in
+   [Pokemon GO Video-to-CSV](https://github.com/Gidntsquia/pokemon-go-video-to-csv)
+   (a Poke Genie export works too — see below).
 2. **Score** every one of your Pokemon 1v1 against a slice of the meta
    (weighted across the 0/1/2-shield scenarios) using pvpoke's real battle
    simulator. This 1v1 score is used only to prune your collection down to
@@ -53,11 +57,12 @@ simulated battle runs pvpoke's own vendored engine code.
 
 ## Building the CSV from a screen recording
 
-The video scanner lives in its own repository:
+The video importer lives in its own repository:
 **[Pokemon GO Video-to-CSV](https://github.com/Gidntsquia/pokemon-go-video-to-csv)**.
-If you'd rather not keep a Poke Genie export up to date, it turns a screen
-recording of your box (macOS only — swipe through with the appraisal panel
-open) into the collection CSV this pipeline reads.
+Take a screen recording of all your Pokemon with the appraisal panel open,
+and it turns that video into the collection CSV this pipeline reads
+(scanning is macOS only). See "Building the CSV from a screen recording" on
+[Running the CLI](Running-the-CLI) for the commands.
 
 ## Known limitations / not yet implemented
 

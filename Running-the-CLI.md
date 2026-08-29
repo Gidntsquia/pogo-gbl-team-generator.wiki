@@ -16,8 +16,11 @@ clone; there are no other npm dependencies to install).
 node src/cli.js path/to/your-export.csv
 ```
 
-Export your collection from **Poke Genie** (Settings → Export → CSV) and
-point the CLI at that file. A simple generic CSV also works — see
+To build the collection CSV, take a screen recording of all your Pokemon with
+the **appraisal panel open** and run it through the video importer — see
+"Building the CSV from a screen recording" just below. Alternatively, export
+your collection from **Poke Genie** (Settings → Export → CSV) and point the
+CLI at that file. A simple generic CSV also works — see
 `fixtures/sample-generic.csv` for the minimal column set
 (`name,atk,def,sta,shadow,level,cp`).
 
@@ -30,11 +33,11 @@ just open the file).
 
 ## Building the CSV from a screen recording
 
-The video scanner lives in its own repository:
+The video importer lives in its own repository:
 **[Pokemon GO Video-to-CSV](https://github.com/Gidntsquia/pokemon-go-video-to-csv)**.
-If you'd rather not keep a Poke Genie export up to date, it turns a screen
-recording of your box (macOS only — swipe through with the appraisal panel
-open) into the collection CSV this pipeline reads:
+Take a screen recording in Pokemon GO of yourself swiping through all your
+Pokemon with the appraisal panel open, and it turns that video into the
+collection CSV this pipeline reads (scanning is macOS only):
 
 ```bash
 # in the Pokemon-GO-Video-to-CSV repo:
