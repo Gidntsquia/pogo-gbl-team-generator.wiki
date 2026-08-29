@@ -1,0 +1,8 @@
+**[Home](Home)**
+
+- [Running the CLI](Running-the-CLI)
+- [How Scoring Works](How-Scoring-Works)
+- [Build Costs and Evolutions](Build-Costs-and-Evolutions)
+- [Evolutionary Team Search](Evolutionary-Team-Search)
+- [Shared Collections](Shared-Collections)
+- [Development and Tests](Development-and-Tests)
