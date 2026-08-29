@@ -28,9 +28,10 @@ This prints a terminal summary of the top recommended teams and writes a
 full Markdown report to `out/report.md` (ranked teams, win% vs each meta
 team, best lead per team, hardest opposing matchups, and a per-Pokemon 1v1
 score appendix), plus a self-contained `out/report.html` with the same
-content in the podium presentation — a podium hero for the top 3 teams and
-a medal detail card per ranked team (no build step, no external CSS/JS —
-just open the file).
+content in the podium presentation — a podium hero for the top 3 teams, an
+animated race chart of each team's cumulative win rate through the opponent
+gauntlet, and a medal detail card per ranked team (no build step, no
+external CSS/JS — just open the file).
 
 ## Building the CSV from a screen recording
 
