@@ -63,19 +63,37 @@ averaging over two leads nobody plays only adds noise.
 
 **Fitness: `--fitness classic|battle-reality`:** by
 default (`battle-reality`) a team's fitness blends its plain
-locked-lead win rate with two more signals, both computed for free from the
+locked-lead win rate with three more signals, all computed for free from the
 same battles (no extra simulation): a **snowball score** (this team's own
 fraction of decided lead exchanges it won this generation — how often its
 lead outlasts the opponent's, independent of whether the game is ultimately
-won) and a **closer score** (the mean of its two back-line members' `closer`
-role prior from pvpoke's own rankings — see "Role priors" on [How Scoring Works](How-Scoring-Works)). Real-battle
-measurement found winning the lead exchange is roughly a 2.3–2.7x multiplier
-on win probability, so the default blend weights it meaningfully
-(`winRate=0.6, snowball=0.3, closer=0.1`, documented in
-`scripts/evolve.mjs`). `--fitness classic` restores the plain win-rate
-metric (today's original behavior, still fully supported) — both scores are
+won), a **closer score** (the mean of its two back-line members' `closer`
+role prior from pvpoke's own rankings — see "Role priors" on [How Scoring Works](How-Scoring-Works)),
+and a **consistency score** (this team's worst-quartile per-archetype win
+rate — how it does against the opponent archetypes it's *worst* against,
+not its average). Real-battle measurement found winning the lead exchange is
+roughly a 2.3–2.7x multiplier on win probability.
+
+As of the 2026-09-08 fitness restructure
+(`docs/plans/2026-09-08-fitness-restructure.md`) these three weights default
+to 0 (`DEFAULT_FITNESS_WEIGHTS` in `scripts/evolve.mjs` — plain winRate is
+the only term unless a run opts in) and are exposed as CLI flags:
+`--snowball-weight`, `--closer-weight`, `--consistency-weight`. `--fitness
+classic` restores the plain win-rate metric outright; both scores are
 always computed and shown in the report regardless of mode, so you can see
 how a team is winning, not just whether it is.
+
+**Why turn them on at all:** raw win rate against one generation's opponent
+sample rewards a team for matching up well against *this* population, which
+can be a moving target the team had no say in — a strong team can look
+mediocre for a generation or two just because the opponent pool that
+generation happened to counter it. Snowball, closer, and consistency don't
+depend on which opponents got sampled: they reward how the team's own
+composition wins (lead-exchange discipline, a real closer on the back line,
+not folding against its worst matchups) rather than how favorable this
+generation's draw was. A team can score them well even in a generation
+stacked against it, which is the point — they're a hedge against opponent-
+pool noise, not a replacement for win rate.
 
 `battle-reality` became the default on the strength of a real A/B (same
 seed/collection/opponents, `--fitness classic` vs
