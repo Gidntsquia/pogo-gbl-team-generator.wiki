@@ -58,6 +58,7 @@ Buddy status).
 node src/cli.js <collection.csv> [options]
 
   --cp N             CP cap / league: 1500 (Great, default) or 2500 (Ultra)
+  --cup ID           pvpoke cup id, e.g. willpower           (default all)
   --top N            teams to show in the report        (default 5)
   --score-meta S     meta size used for 1v1 pruning      (default 20)
   --difficulty D     AI difficulty 0-3 (3 = strongest)   (default: engine default)
@@ -120,6 +121,42 @@ Two league-specific notes:
 pvpoke also ships data for CP 500 (Little Cup) and 10000 (Master League), so
 `--cp 500` and `--cp 10000` run too — they are simply less exercised than the
 two above.
+
+## Cups (`--cup`)
+
+`--cp` alone always runs the open format at that cap ("all" cup). Pass
+`--cup ID` to restrict a run to one of pvpoke's cups instead — most take a
+`--cp 1500` cap alongside them, since the great majority of cups are Great
+League:
+
+```bash
+node src/cli.js fixtures/sample-pokegenie.csv --cup willpower
+```
+
+`ID` is pvpoke's own id for the cup (the file name under
+`vendor/pvpoke/src/data/gamemaster/cups/`, e.g. `willpower`), not its display
+title. An unrecognized id, or a cup pvpoke doesn't ship rankings for, fails
+fast and lists every valid `cup:cp` pair it found instead of silently falling
+back to the open format.
+
+A cup changes two things, both automatically:
+
+- **Eligibility.** Every owned mon (after evolution expansion — an owned
+  Ralts is still checked as the Gallade or Gardevoir it could become, not
+  just as Ralts) is checked against the cup's own include/exclude rules
+  before it is allowed onto a candidate team. Anything the cup bans — by
+  species, form, or a CP floor the cup enforces (Willpower Cup's is 500) —
+  is dropped and gets one line in the report's warnings section
+  (`<name> (<speciesId>): not eligible for <cup title>`). If fewer than 3 of
+  your mons survive, the run fails outright rather than producing a
+  0-or-1-mon "team".
+- **The opponent side.** Curated presets, usage weights, and role priors all
+  switch to that cup's own vendored data, so the opponents your teams face
+  are drawn from the cup's actual meta rather than Great League's.
+
+The report title, its Settings line (`cup=willpower`), and `scripts/evolve.mjs`'s
+log/report headers all carry the cup through so a saved report says which
+format it was run under.
 
 ## Best Buddy (level 51) mons
 

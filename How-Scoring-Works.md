@@ -24,6 +24,16 @@
   hand-picked archetypes. By default (sampled path) most opponents are
   weighted-random compositions from the current meta rather than only this
   fixed list — see "Sampling: how the weighting works" below.
+- **Cup eligibility** (`--cup`, `src/util/eligibility.js`): under the default
+  "all" cup nothing is filtered. Pass `--cup willpower` (or any other pvpoke
+  cup id) and every owned mon — after evolution expansion, so an owned Ralts
+  is checked as the Gallade or Gardevoir it could become, not just as
+  Ralts — is checked against that cup's include/exclude rules before it can
+  reach the 1v1 matrix at all. Both scoring layers then run entirely within
+  the cup: the 1v1 meta slice, the usage weights, the role priors, and the
+  curated/composed opponent pool all switch to that cup's own vendored
+  rankings, so a Willpower Cup run is never scored or battled against Great
+  League's open meta.
 
 
 ## Sampling: how the weighting works
