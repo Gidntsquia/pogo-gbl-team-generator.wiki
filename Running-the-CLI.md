@@ -12,26 +12,64 @@ clone; there are no other npm dependencies to install).
 
 ## Usage
 
+The normal way to start a run is `scripts/sim.sh`, which wraps
+`scripts/evolve.mjs` with the settings real runs use and detaches it into the
+background:
+
 ```bash
-node src/cli.js path/to/your-export.csv
+scripts/sim.sh path/to/your-export.csv --name mine --threads 4 --hours 1
+scripts/sim.sh status        # lists runs, live pids, and checkpoint progress
 ```
 
 To build the collection CSV, take a screen recording of all your Pokemon with
-the **appraisal panel open** and run it through the video importer — see
-"Building the CSV from a screen recording" just below. Alternatively, export
-your collection from **Poke Genie** (Settings → Export → CSV) and point the
-CLI at that file. A simple generic CSV also works — see
-`fixtures/sample-generic.csv` for the minimal column set
-(`name,atk,def,sta,shadow,level,cp`).
+the **appraisal panel open** and run it through the video importer (see
+"Building the CSV from a screen recording" below). Alternatively, export
+your collection from **Poke Genie** (Settings → Export → CSV). A simple
+generic CSV also works; see `fixtures/sample-generic.csv` for the minimal
+column set (`name,atk,def,sta,shadow,level,cp`). Blank IV cells resolve to
+pvpoke's default spread for the league.
 
-This prints a terminal summary of the top recommended teams and writes a
-full Markdown report to `out/report.md` (ranked teams, win% vs each meta
-team, best lead per team, hardest opposing matchups, and a per-Pokemon 1v1
-score appendix), plus a self-contained `out/report.html` with the same
-content in the podium presentation — a podium hero for the top 3 teams, an
-animated race chart of each team's cumulative win rate through the opponent
-gauntlet, and a medal detail card per ranked team (no build step, no
-external CSS/JS — just open the file).
+A run writes to `out/evolve-<name>/`: per-generation checkpoints, a log
+(`out/evolve-<name>.log`), and when it finishes `my-teams-evolve.md` and
+`my-teams-evolve.html`. The report lists the ranked teams with win% against the
+final opponent field, safe swaps, hardest opponents, and build costs; the
+HTML version adds the podium and an animated race chart. To re-render the
+reports from a finished run without simulating anything again (after a
+report-template fix), run `node scripts/render-report.mjs out/evolve-<name>`.
+
+### `sim.sh` options
+
+```
+scripts/sim.sh <collection.csv> [options] [-- extra evolve.mjs flags]
+scripts/sim.sh --meta [options]          meta-vs-meta run, no collection
+
+  --name NAME       run name -> out/evolve-NAME/       (default <csv-stem>-<HHMM>)
+  --cp N            CP cap / league                    (default 1500)
+  --cup NAME        pvpoke cup id, e.g. willpower, retro
+  --ban a,b         species banned format-wide, both sides
+  --generations G   generation cap                     (default 100)
+  --population N    GA population                      (default 300)
+  --hours H         wall-clock budget
+  --threads N       worker threads                     (default 8)
+  --fg              run in the foreground
+  --dry-run         print the evolve.mjs command and exit
+```
+
+The launcher adds `--config recipes/standard.json`, which holds the baseline
+settings (120 opponents per generation, 15 elites, fitness weights, core
+rivalry 0.2). Anything else is passed through to `evolve.mjs`; flags that take
+a value go after `--`. Resuming a run needs the exact same flag set it started
+with, otherwise `evolve.mjs` refuses on a config mismatch. The repo's
+`RUNBOOK.md` has the full recipes and resume notes.
+
+To call `evolve.mjs` directly:
+
+```bash
+node scripts/evolve.mjs my.csv --cp 2500 --threads 4      # Ultra League
+node scripts/evolve.mjs my.csv --deadline-minutes 30      # time-boxed search
+node scripts/evolve.mjs fixtures/sample-pokegenie.csv --generations 2 --population 12 --opponents-per-gen 8 --threads 2
+node scripts/evolve.mjs --help                            # every flag
+```
 
 ## Building the CSV from a screen recording
 
@@ -45,7 +83,7 @@ collection CSV this pipeline reads (scanning is macOS only):
 # in the Pokemon-GO-Video-to-CSV repo:
 node scripts/scan-video.mjs my-box.mp4 --out scanned.csv
 # then in this one:
-node src/cli.js scanned.csv
+scripts/sim.sh scanned.csv --name mine
 ```
 
 See that repo's README for what it reads, how it verifies every row against
@@ -54,117 +92,85 @@ Buddy status).
 
 ## Options
 
+`node scripts/evolve.mjs --help` is the authoritative flag list. The flags
+most runs touch:
+
 ```
-node src/cli.js <collection.csv> [options]
-
-  --cp N             CP cap / league: 1500 (Great, default) or 2500 (Ultra)
-  --cup ID           pvpoke cup id, e.g. willpower           (default all)
-  --top N            teams to show in the report        (default 5)
-  --score-meta S     meta size used for 1v1 pruning      (default 20)
-  --difficulty D     AI difficulty 0-3 (3 = strongest)   (default: engine default)
-  --exclude a,b      species ids to exclude from teams   (default: none)
-  --out PATH         Markdown report output path         (default out/report.md)
-  --html PATH        HTML report output path              (default out/report.html)
-  --no-html          skip writing the HTML report
-  --current-moves    use each mon's own CSV moveset instead of recommended
-  --no-evolutions    score mons only in the form you own (never evolve them)
-  --threads N        run battles across N worker threads     (default: serial)
-  --help             print this help and exit
-
-Sampling (default path):
-  --candidates N     candidate teams to sample             (default 15)
-  --opponents M      opponent teams to sample               (default 7)
-  --pool P           user-mon pool sampled from             (default 30)
-  --seed S           PRNG seed (reproducible)                (default a fixed built-in string)
-  --curated-ratio R  fraction of opponents from curated pool (default 0.4)
-
-Exhaustive path (opt-in):
-  --exhaustive       use C(topK,3) candidates + a fixed curated opponent list
-  --topK K           candidate pool size (best-scoring)  (default 5, exhaustive only)
-  --meta M           number of opponent meta teams       (default 5, exhaustive only)
+  --cp N                 CP cap / league: 1500 (Great, default) or 2500 (Ultra)
+  --cup ID               pvpoke cup id, e.g. willpower               (default all)
+  --population N         GA population size
+  --opponents-per-gen M  opponent teams battled per generation
+  --generations G        generation cap
+  --seed S               PRNG seed (reproducible)
+  --threads N            battle across N worker threads (default max(1, cpus-1), capped at 8)
+  --deadline-minutes D   wall-clock budget
+  --exclude a,b          species ids excluded from candidate teams
+  --ban a,b              species banned format-wide (candidates and opponents)
+  --pool P               candidate sampling pool size, in species (default: whole collection)
+  --curated-ratio R      curated-vs-evolved opponent mix
+  --no-evolutions        score mons only in the form you own
+  --config PATH          JSON of {"flag-name": value} pairs applied before individual flags
+  --seed-from PATH       start generation 0 from another run's checkpoint
+  --out-dir DIR / --out PATH / --html PATH / --no-html
 ```
 
-Try it on the bundled fixture:
-
-```bash
-node src/cli.js fixtures/sample-pokegenie.csv
-```
+Battles per generation = 2 x population x opponents-per-gen (every pairing is
+fought in both directions). Runtime grows linearly with each.
 
 ## Leagues (`--cp`)
 
 Great League (CP ≤ 1500) is the default. Pass `--cp 2500` for **Ultra
-League**:
+League**. The cap reaches every layer of the pipeline: your mons are built at
+the highest level that stays under it, usage weights and sampled-opponent
+movesets come from that cap's pvpoke rankings file, and the 3v3 battles run at
+it. The report's Settings line carries `cp=2500`. pvpoke also ships data for
+CP 500 (Little Cup) and 10000 (Master League), so those run too; they are less
+exercised.
 
-```bash
-node src/cli.js fixtures/sample-pokegenie.csv --cp 2500
-```
-
-The cap reaches every layer of the pipeline: your mons are built at the
-highest level that stays under it, the 1v1 pruning meta comes from pvpoke's
-matching meta group (`groups/great.json` at 1500, `groups/ultra.json` at
-2500), usage weights and sampled-opponent movesets come from that cap's
-rankings file, curated opponent teams come from pvpoke's GO Battle League
-presets for that cap, and the 3v3 battles themselves run at it. The report
-is labelled with the league and its Settings line carries `cp=2500`.
-
-Two league-specific notes:
-
-- **Community teams are Great League only.** `data/meta-teams-community.json`
-  is a set of teams top players recommended for Great League play, so it is
-  left out of the opponent pool at any other cap — an Ultra League run faces
-  pvpoke's Ultra presets plus weighted-random Ultra compositions instead.
-- **A refreshed usage snapshot is Great League only.**
-  `scripts/refresh-usage.mjs` fetches pvpoke's live *Great League* rankings,
-  and the snapshot it writes records `cp: 1500`. A `--cp 2500` run ignores
-  it (with a one-line note on stderr) and uses the vendored Ultra rankings.
-
-pvpoke also ships data for CP 500 (Little Cup) and 10000 (Master League), so
-`--cp 500` and `--cp 10000` run too — they are simply less exercised than the
-two above.
+The curated opponent file (`data/meta-teams-community.json`) carries a
+top-level `"cup"` field and is used only by runs of that cup (see "The
+curated opponent file" on [How Scoring Works](How-Scoring-Works)). A refreshed
+usage snapshot (`scripts/refresh-usage.mjs`) is Great League only; a
+`--cp 2500` run ignores it with a note on stderr and uses the vendored Ultra
+rankings.
 
 ## Cups (`--cup`)
 
-`--cp` alone always runs the open format at that cap ("all" cup). Pass
-`--cup ID` to restrict a run to one of pvpoke's cups instead — most take a
-`--cp 1500` cap alongside them, since the great majority of cups are Great
-League:
+`--cp` alone runs the open format at that cap. Pass `--cup ID` to restrict a
+run to one of pvpoke's cups instead:
 
 ```bash
-node src/cli.js fixtures/sample-pokegenie.csv --cup willpower
+scripts/sim.sh my.csv --name willpower-1 --cup willpower
 ```
 
 `ID` is pvpoke's own id for the cup (the file name under
-`vendor/pvpoke/src/data/gamemaster/cups/`, e.g. `willpower`), not its display
-title. An unrecognized id, or a cup pvpoke doesn't ship rankings for, fails
-fast and lists every valid `cup:cp` pair it found instead of silently falling
-back to the open format.
+`vendor/pvpoke/src/data/gamemaster/cups/`), not its display title. An
+unrecognized id, or a cup pvpoke doesn't ship rankings for, fails fast and
+lists every valid `cup:cp` pair instead of falling back to the open format.
 
-A cup changes two things, both automatically:
+A cup changes two things automatically:
 
-- **Eligibility.** Every owned mon (after evolution expansion — an owned
-  Ralts is still checked as the Gallade or Gardevoir it could become, not
-  just as Ralts) is checked against the cup's own include/exclude rules
-  before it is allowed onto a candidate team. Anything the cup bans — by
-  species, form, or a CP floor the cup enforces (Willpower Cup's is 500) —
-  is dropped and gets one line in the report's warnings section
-  (`<name> (<speciesId>): not eligible for <cup title>`). If fewer than 3 of
-  your mons survive, the run fails outright rather than producing a
-  0-or-1-mon "team".
-- **The opponent side.** Curated presets, usage weights, and role priors all
-  switch to that cup's own vendored data, so the opponents your teams face
-  are drawn from the cup's actual meta rather than Great League's.
+- **Eligibility.** Every owned mon (after evolution expansion, so an owned
+  Ralts is checked as the Gallade or Gardevoir it could become) is checked
+  against the cup's include/exclude rules before it can join a candidate
+  team. Anything the cup bans, by species, form, or CP floor, is dropped and
+  gets one line in the report's warnings. If fewer than 3 mons survive, the
+  run fails.
+- **The opponent side.** Curated teams, usage weights, role priors, and the
+  composed-opponent movesets and species pool all switch to that cup's own
+  data. Curated opponents are empty unless a curated file for the cup exists;
+  then opponent quality rests on the composed half, so consider raising
+  `--opponent-meta-pool` toward the cup's field size.
 
-The report title, its Settings line (`cup=willpower`), and `scripts/evolve.mjs`'s
-log/report headers all carry the cup through so a saved report says which
-format it was run under.
+The report title and Settings line carry the cup name.
 
 ## Best Buddy (level 51) mons
 
 Poke Genie's CSV export doesn't carry a Best Buddy column, so the importer
 can't tell which of your Pokemon are eligible for the extra Best Buddy level
 (51, one level above the normal cap of 50) purely from a stock export. If
-you want a Best Buddy mon scored and built at its true level-51 potential,
-add the column yourself before running the CLI:
+you want a Best Buddy mon built at its true level-51 potential,
+add the column yourself before running:
 
 - **Poke Genie CSV**: add a `Best Buddy` (or `Buddy`) column and put a
   truthy value (`TRUE`, `Yes`, `Y`, or `1`) in it for each Best Buddy mon,
@@ -180,52 +186,6 @@ levels that mon up to 51 instead of 50 (see `buildPokemon` in
 `src/engine/harness.js`), which can raise its best-possible CP-1500 IV
 spread's stat product slightly.
 
-## Current-moves mode (`--current-moves`)
-
-By default every Pokemon is scored and battled with pvpoke's own
-*recommended* Great League moveset for that species — not necessarily the
-moveset it actually has TM'd in-game. Pass `--current-moves` to use each
-mon's real moveset instead, read straight from your collection CSV:
-
-- **Poke Genie CSV**: already carries `Quick Move`, `Charge Move`, and
-  `Charge Move 2` columns in a stock export — nothing to add.
-- **Generic CSV**: add `fast move`, `charged move 1`, and (optionally)
-  `charged move 2` columns with the move's display name (e.g. `Ice Beam`).
-
-Move names are matched against that *specific* Pokemon's own legal move
-pool in the vendored gamemaster (not a global name lookup — a couple of
-move names collide across species with a different underlying move, e.g.
-Aegislash's signature Charged "Air Slash" isn't the same move as the common
-Fast "Air Slash"), so a typo'd or illegal move name simply fails to match
-rather than silently picking the wrong move.
-
-Reliability note: if a mon's move names don't resolve (missing columns,
-a typo, a move that species can't actually learn), it is **never dropped**
-— it falls back to pvpoke's recommended moveset for that mon, and a note is
-added to the report's collection warnings so you can see which mons fell
-back. `--current-moves` only changes *which* moveset is used; nothing else
-about scoring or battling changes.
-
-## Tuning the search (speed vs. thoroughness)
-
-**Sampled (default) path:** total 3v3 battles run = `--candidates ×
---opponents × 9 lead pairings`. The defaults (`candidates=15`,
-`opponents=7` → 15 × 7 × 9 = 945 battles) finish in about 2 minutes on a
-typical machine. Runtime grows roughly linearly with `--candidates` /
-`--opponents`, so both can be raised more freely than `--topK` below.
-`--pool` only controls how wide a Pokemon pool candidates are sampled
-from — raising it doesn't change the battle count.
-
-**Exhaustive (`--exhaustive`) path:** total 3v3 battles run = `C(topK, 3)
-candidate teams × meta teams × 9 lead pairings`. The defaults (`topK=5`,
-`meta=5` → 10 candidate teams × 5 meta teams × 9 = 450 battles) finish in
-about a minute. Raising `--topK` grows the candidate pool
-*combinatorially* — `--topK 10` is `C(10,3) = 120` candidate teams — so
-raise it gradually.
-
-`--score-meta` (both paths) only affects the cheaper 1v1 pruning pass used
-to pick which Pokemon are even eligible for the candidate pool.
-
 ## Performance: parallel battles (`--threads`)
 
 3v3 battles are CPU-bound and independent of each other, so they can run
@@ -233,16 +193,14 @@ across multiple OS threads with no change to the battle math itself — every
 battle still runs unmodified pvpoke engine code, just on more cores at once.
 
 ```bash
-node src/cli.js fixtures/sample-pokegenie.csv --threads 4
-node scripts/tournament.mjs fixtures/sample-pokegenie.csv --threads 4
+scripts/sim.sh my.csv --name mine --threads 4
 ```
 
-- `src/cli.js --threads N` runs the whole battle set for a single CLI
-  invocation through one worker pool. Omit it for serial (the default).
-- `scripts/tournament.mjs --threads N` (for large offline/overnight runs —
-  see its own `--help`) defaults to `max(1, cpus - 1)` already; pass
-  `--threads 1` to force serial.
-- Either way, the *same* `(seed, threads)` reproduces the exact same battle
+- `--threads N` runs every generation's battles through one persistent worker
+  pool. It defaults to `max(1, cpus - 1)` capped at 8, because each worker
+  boots its own engine copy and more threads cost memory as well as CPU.
+  Pass `--threads 1` for serial.
+- The *same* `(seed, threads)` reproduces the exact same battle
   results every run — and so does a *different* thread count, and so does
   serial. What a result depends on is its own spec and seed, nothing else.
   (Which worker runs which battle is not fixed: workers take a contiguous
@@ -261,4 +219,4 @@ serial vs. threaded speed on your own machine before committing to a large
 run — see `src/engine/README.md`'s "Parallel battles" section for how to
 read its output, including the `--batches` mode that shows the persistent
 worker pool's boot-cost amortization across repeated batches (the pattern
-`scripts/tournament.mjs` and large multi-call runs actually use).
+evolve runs use).

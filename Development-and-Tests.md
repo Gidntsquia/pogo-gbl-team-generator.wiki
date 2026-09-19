@@ -12,8 +12,7 @@ contains `@slow`, and `scripts/tests.mjs` reads that and nothing else.
 `test/e2e.test.js` is the only file that runs real pvpoke battles and the only
 `@slow` one; everything else works on hand-built fixtures or pure functions.
 
-`test/e2e.test.js` runs the full pipeline (import → score → build meta
-teams → evaluate → report) against the bundled fixture collection with a
-small search size, and checks the resulting report file. It is the one place
-real battles run: every other suite asserts against the shared runs already at
-its module scope, or against hand-built fixtures.
+`test/e2e.test.js` runs one evolve run against the bundled fixture collection
+with a small search size, and asserts against its result and report files. It
+is the one place real battles run: every other suite asserts against the shared
+run already at that file's module scope, or against hand-built fixtures.

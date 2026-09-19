@@ -13,43 +13,37 @@ Ultra League runs with `--cp 2500`.
    of all your Pokemon with the appraisal panel open and run it through the
    importer in
    [Pokemon GO Video-to-CSV](https://github.com/Gidntsquia/pokemon-go-video-to-csv)
-   (a Poke Genie export works too — see below).
-2. **Score** every one of your Pokemon 1v1 against a slice of the meta
-   (weighted across the 0/1/2-shield scenarios) using pvpoke's real battle
-   simulator. This 1v1 score is used only to prune your collection down to
-   a manageable candidate pool — it is not the final ranking.
-3. **Build candidate teams.** By default these are *sampled*: 3-mon
-   combinations drawn from a wide pool of your Pokemon, weighted so a mon
-   that scores well in your own 1v1 matrix *and/or* is a current
-   meta staple lands on more candidate teams (no duplicate species
-   within a team; a shadow and its base form count as the same species).
-   `--exhaustive` switches to the older behavior: every combination of 3
-   from your top-`topK`-scoring Pokemon.
-4. **Battle each candidate team** against a pool of opponent teams — by
-   default a mix of curated/community presets plus weighted-random
-   compositions from the current meta; `--exhaustive` uses only the fixed
-   curated list. Each matchup is a full 3v3 team battle (shared 2-shield
-   pool, switching, AI leads) across all 9 lead-matchup pairings, via
+   (a Poke Genie export works too).
+2. **Build** each mon at the league's CP cap, and expand the collection so each
+   mon also competes as the evolutions it could become.
+3. **Sample candidate teams**: 3-mon combinations drawn from your collection,
+   weighted by pvpoke's ranking of each species (no duplicate species within a
+   team; a shadow and its base form count as the same species).
+4. **Battle** the candidates against an opponent pool, a mix of curated teams
+   and weighted-random compositions from the current meta. Each matchup is a
+   full 3v3 battle (shared 2-shield pool, switching, AI leads) through
    pvpoke's Training/emulate engine.
-5. **Rank** candidate teams by mean win rate across all those battles
-   (tiebreak: mean surviving-HP margin), and write a report.
+5. **Evolve** both sides. The worst candidates are culled and mutated, and the
+   opponent pool evolves against them, for up to 100 generations.
+6. **Rank** the final teams in an elites pass against the whole opponent field
+   and write the report (`my-teams-evolve.md` and `.html`).
 
-Nothing here reimplements Pokemon GO's damage or battle logic — every
+Nothing here reimplements Pokemon GO's damage or battle logic; every
 simulated battle runs pvpoke's own vendored engine code.
 
 ## The pages
 
-- **[Running the CLI](Running-the-CLI)** — setup, usage, every flag, leagues
-  (`--cp`), Best Buddy mons, current-moves mode, tuning the search, and
-  parallel battles (`--threads`).
-- **[How Scoring Works](How-Scoring-Works)** — the 1v1 pruning matrix, the
-  3v3 ranking, sampling weights, role priors, and the community team file.
+- **[Running the CLI](Running-the-CLI)** — setup, `scripts/sim.sh`, common
+  flags, leagues (`--cp`), cups (`--cup`), Best Buddy mons, and parallel
+  battles (`--threads`).
+- **[How Scoring Works](How-Scoring-Works)** — the 3v3 battles, sampling
+  weights, role priors, and the curated opponent file.
 - **[Build Costs and Evolutions](Build-Costs-and-Evolutions)** — the
   Stardust/Candy/Candy XL bill on every ranked team, and how mons compete
   as the evolutions they could become.
 - **[Evolutionary Team Search](Evolutionary-Team-Search)** —
   `scripts/evolve.mjs`: the genetic algorithm, the co-evolving opponent
-  pool, fitness modes, convergence, checkpoints/resume, and `--ban`.
+  pool, fitness, convergence, checkpoints/resume, and `--ban`.
 - **[Shared Collections](Shared-Collections)** — build a CSV of the mons two
   players can *both* field, and rank teams either of you could run.
 - **[Development and Tests](Development-and-Tests)** — the test tiers and
@@ -66,19 +60,15 @@ and it turns that video into the collection CSV this pipeline reads
 
 ## Known limitations / not yet implemented
 
-- No *automatic* Best Buddy (level 51) detection — a stock Poke Genie
-  export carries no Best Buddy column, so it must be added by hand (see
-  "Best Buddy (level 51) mons" on [Running the CLI](Running-the-CLI)) for
-  those mons to be scored/built at level 51.
-- Teams are built and scored using each Pokemon's pvpoke-*recommended*
-  moveset by default — pass `--current-moves` to use each mon's actual
-  currently-learned moves instead (see "Current-moves mode" on
-  [Running the CLI](Running-the-CLI)); moves that don't resolve fall back
-  to recommended with a warning.
+- No *automatic* Best Buddy (level 51) detection. A stock Poke Genie export
+  carries no Best Buddy column, so it must be added by hand (see "Best Buddy
+  (level 51) mons" on [Running the CLI](Running-the-CLI)).
+- Candidate teams are built with each Pokemon's pvpoke-*recommended* moveset.
+  The importer can read a mon's own moves, but `evolve.mjs` has no flag to use
+  them.
 - The video scanner (its own repo,
   [Pokemon GO Video-to-CSV](https://github.com/Gidntsquia/pokemon-go-video-to-csv))
   is macOS-only and cannot see a Pokemon's moves, Lucky or Best Buddy status.
-- Great League (default) and Ultra League (`--cp 2500`) are both supported
-  end-to-end; the community-curated opponent teams and the optional live
-  usage snapshot are Great League only (see "Leagues (`--cp`)" on
-  [Running the CLI](Running-the-CLI)).
+- Great League (default), Ultra League (`--cp 2500`), and pvpoke's cups
+  (`--cup`) are supported end-to-end; the optional live usage snapshot is
+  Great League only.

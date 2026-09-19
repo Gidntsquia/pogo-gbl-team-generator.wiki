@@ -1,8 +1,7 @@
 ## Evolutionary team search (`scripts/evolve.mjs`)
 
-Where `src/cli.js` and `scripts/tournament.mjs` sample a fixed set of
-candidate teams and battle every one of them the same number of times,
-`scripts/evolve.mjs` runs a seeded **genetic algorithm** instead: a
+`scripts/evolve.mjs` (usually launched through `scripts/sim.sh`) runs a seeded
+**genetic algorithm**: a
 population of candidate teams is repeatedly battled, the worst performers
 are culled, some survivors "mutate" (one team member swapped for another),
 fresh immigrant teams keep new species entering the pool, and the process
@@ -30,22 +29,19 @@ teams, so the population never fully closes off to new ideas. This repeats
 either until the run converges or a generation/time cap is hit — the report
 says which one stopped it.
 
-Convergence is judged on each team's **mean win rate over the last 10
-generations**, not on one generation's result. A single generation scores a
-team against one freshly drawn opponent sample, so at the default 20
+Convergence is judged on each team's **mean fitness over the last 5
+generations** (`--selection-trailing`; convergence uses its own 10-generation window), not on one generation's result. A single generation scores a
+team against one freshly drawn opponent sample, so at 20
 opponents its standard error is around 11 points — about 35× the gap that
 separates rank 10 from rank 11. Ranking on raw fitness, roughly 7 of the top
 10 slots turn over every generation from noise alone, and the run reads as
 though it never settles. The run is called converged when two things hold for
-3 generations running: at most 1 of the smoothed top 10 turns over, and the
-elite's lead over the rest of its own population has stopped growing. That
+6 generations running (`--conv-window`): none of the smoothed top 10
+(`--conv-top-n`) turns over, and the elite's lead over the rest of its own
+population has stopped growing. That
 second condition is measured within a generation on purpose — the opponent
 pool co-evolves, so a team that is genuinely improving can post a falling win
 rate, and only the elite-vs-field gap is comparable across generations.
-
-Backtested on four real runs (383 generations), it stops them 9–79
-generations early, and the teams it stops on still sit in the 91st–98th
-percentile of the population those runs finished with.
 
 **Locked leads:** a team isn't just 3 species — it's a
 *(lead, back, back)*, and which mon leads is part of what makes two teams
@@ -181,7 +177,7 @@ swap, hardest opponents);
 `--population-final-ratio` sets how far the candidate population shrinks by the
 last generation; `--opponent-meta-pool` caps the composed opponents' species
 pool; `--no-battle-cache` disables pairing memoization; `--fitness` selects the
-fitness metric (above); `--cp`, `--score-meta`, `--pool`, `--curated-ratio`
+fitness metric (above); `--cp`, `--cup`, `--pool`, `--curated-ratio`
 (default 0.66), and `--exclude` mean the same thing they do elsewhere in this
 repo. `--ban a,b` is the format-wide version of `--exclude` for cup rules
 ("Competitor's Cup: no Mimikyu, no Cramorant"): matched by base species id (so
@@ -207,7 +203,7 @@ all derived from that one seed. Change the seed and you get a different
 **The final elites pass** fights each of the top `--elites` teams against
 *every* curated team, untouched and at its declared lead, plus the strongest
 teams the opponent pool evolved over the run — in practice all of them, since
-the live pool holds far fewer evolvable entries than the ~110 curated teams.
+the live pool holds far fewer evolvable entries than curated teams.
 Both sides lead with their designated lead, one battle per pairing, so the
 headline win% is a team's record against the real field.
 

@@ -82,9 +82,8 @@ the official file's own published figure. Any item an evolution needs
 ("Metal Coat", "Sinnoh Stone") is carried through to the report, since candy
 totals don't express that blocker.
 
-Expansion applies to `src/cli.js`, `scripts/evolve.mjs` and
-`scripts/tournament.mjs` (all take `--no-evolutions`; it's part of the GA's
-and tournament's checkpoint config, so flipping it starts a fresh run rather
-than resuming an incompatible one). `scripts/shield-weight-review.mjs` is left
+Expansion applies to `scripts/evolve.mjs` (`--no-evolutions` turns it off; it's
+part of the checkpoint config, so flipping it starts a fresh run rather than
+resuming an incompatible one). `scripts/shield-weight-review.mjs` is left
 alone on purpose — it compares shield weightings on a fixed mon set, where
 extra forms would only add noise.
