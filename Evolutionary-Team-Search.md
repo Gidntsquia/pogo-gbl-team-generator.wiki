@@ -218,3 +218,20 @@ analytics file (`out/evolve-generations.json`) are also written — a killed
 run resumes from its last completed generation automatically. All of the
 analytics are **free**: they're computed by counting over data the battles
 already produced, with no extra battles run to collect them.
+
+### Experimental: Sequential Halving (`--halving-rounds`)
+
+`--halving-rounds R` (with `--halving-keep F`, default 0.5) reveals each generation's
+opponents in R growing slices and drops the weaker teams after each round, so cut teams
+skip most of their battles. Off by default; with it off the search is byte-identical.
+
+Measured over 10 seeds (short runs, scored on 60 held-out opponents neither search fought):
+
+| R | battles vs full grid | wall-clock | held-out quality | verdict |
+|---|---|---|---|---|
+| 3 | 0.59x | 0.63x | -0.2 pt (95% bound -1.8) | keep |
+| 4 | 0.43x | 0.48x | -1.4 pt (95% bound -3.5) | unclear |
+
+R=3 is the recommended setting. The flag is part of the run config, so pass it on every
+resume. Repeat the comparison with `node scripts/compare-search.mjs run` then `report`
+(writes `out/research-integration.html`).
