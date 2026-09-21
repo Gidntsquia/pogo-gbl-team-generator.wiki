@@ -235,3 +235,12 @@ Measured over 10 seeds (short runs, scored on 60 held-out opponents neither sear
 R=3 is the default. The flag is part of the run config, so pass it on every
 resume. Repeat the comparison with `node scripts/compare-search.mjs run` then `report`
 (writes `out/research-integration.html`).
+
+### Nash averaging (`--nash-averaging`, EXPERIMENTAL, off by default)
+
+Replaces the archetype x strength weights with the Nash equilibrium mix of each generation's
+team-x-opponent win-rate grid (Balduzzi et al. 2018). Off by default; the search is byte-identical when off
+(`--no-nash-averaging` is the explicit off). It is part of the run config: a run cannot resume with the switch flipped.
+Measured over 10 seeds against the default (halving R=3), scored on 60 held-out opponents: -1.1 pt
+(95% range -3.3 to +1.1), 1.07x wall-clock, verdict **unclear**. Offline diagnostic:
+`node scripts/nash-diagnostic.mjs capture <run-dir>` then `report <run>` compares the two rankings on existing checkpoints.
