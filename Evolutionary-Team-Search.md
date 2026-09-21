@@ -225,22 +225,7 @@ already produced, with no extra battles run to collect them.
 opponents in R growing slices and drops the weaker teams after each round, so cut teams
 skip most of their battles. **On by default at R=3**; `--halving-rounds 0` turns it off, and the search is then byte-identical to the old full grid. A run started before the default changed has no `halvingRounds` in its config and refuses to resume; resume it with `--halving-rounds 0` or start a new run.
 
-Measured over 10 seeds (short runs, scored on 60 held-out opponents neither search fought):
-
-| R | battles vs full grid | wall-clock | held-out quality | verdict |
-|---|---|---|---|---|
-| 3 | 0.59x | 0.63x | -0.2 pt (95% bound -1.8) | keep |
-| 4 | 0.43x | 0.48x | -1.4 pt (95% bound -3.5) | unclear |
-
-R=3 is the default. The flag is part of the run config, so pass it on every
-resume. Repeat the comparison with `node scripts/compare-search.mjs run` then `report`
-(writes `out/research-integration.html`).
-
-### Nash averaging (`--nash-averaging`, EXPERIMENTAL, off by default)
-
-Replaces the archetype x strength weights with the Nash equilibrium mix of each generation's
-team-x-opponent win-rate grid (Balduzzi et al. 2018). Off by default; the search is byte-identical when off
-(`--no-nash-averaging` is the explicit off). It is part of the run config: a run cannot resume with the switch flipped.
-Measured over 10 seeds against the default (halving R=3), scored on 60 held-out opponents: -1.1 pt
-(95% range -3.3 to +1.1), 1.07x wall-clock, verdict **unclear**. Offline diagnostic:
+Measured over 20 short seeds against the default (halving R=3), scored on 60 held-out opponents: -2.1 pt
+(95% range -3.8 to -0.3), 1.08x wall-clock; longer runs (10 seeds, 16 gens, pop 80): -2.9 pt (range -6.1 to +0.3).
+Verdict **DROP**: it stays off. Offline diagnostic:
 `node scripts/nash-diagnostic.mjs capture <run-dir>` then `report <run>` compares the two rankings on existing checkpoints.
