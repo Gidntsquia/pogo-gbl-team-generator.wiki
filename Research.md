@@ -13,7 +13,7 @@ judged the result from a picture.
 | 2 | Nash averaging (opponent weights from a maximin mixture) | **Tried, DROPPED** — see [Nash Averaging](Nash-Averaging): -2.1 pt short (20 seeds, range -3.8..-0.3), -2.9 pt long (10 seeds, range -6.1..+0.3) |
 | 3 | Hoeffding Races (per-team confidence-interval early stop) | Not built — same insertion point and goal as Sequential Halving; the research report says pick one. Halving was picked (fixed schedule, no per-team statistics to tune) |
 | 4 | MAP-Elites archive | Not built — diversity, not speed or team quality; needs chosen descriptors |
-| 5 | Coevolution evaluation methods / informativeness weights (weight each opponent by how much it separates candidates) | **Tried, DROPPED (no meaningful difference)** — see below: -0.03 pt over 40 seeds (range -0.9..+0.9), not shipped |
+| 5 | Coevolution evaluation methods / informativeness weights (weight each opponent by how much it separates candidates) | **Tried, DROPPED (no meaningful difference)** — see [Informativeness Weights](Informativeness-Weights): -0.03 pt over 40 seeds (range -0.9..+0.9), not shipped |
 | 6 | PSRO / alpha-Rank | Not built — needs a full payoff table per generation and a solver; the larger change |
 | 7 | Spinning-top games | Not built — descriptive analysis only, no in-app change |
 | 8 | Prioritised fictitious self-play | Not built — changes fitness away from meta win rate, against `docs/fitness-symmetry.md` |
@@ -33,31 +33,5 @@ flags; halving is the adaptive version of this).
 
 ## Idea #5: informativeness weights
 
-The report's own words: "an opponent that every candidate beats, or that beats every candidate,
-carries no information for ranking. Weight each opponent by how much it separates candidates ...
-and use that in place of, or on top of, archetypeWeights." Risk it names: "informativeness is
-measured against the current candidate set, so it is circular and can make weights swing between
-generations."
-
-This is close in spirit to Nash averaging (#2, dropped) — both reweight opponents by how much they
-separate strong teams from weak ones, instead of the current fixed archetype/strength weights. The
-same objection that killed Nash applies here in principle: the user wants overall strength vs the
-crowd, where every win counts the same, not a score that stops counting wins against opponents
-everyone beats or nobody beats. See the experiment writeup for the actual measured result and
-whether it changes that conclusion in practice.
-
-**Result (2026-09-22, branch `experiments/informativeness-weights`, not merged):** switch built
-(`--informativeness-weights`, off by default, byte-identical when off, `bash out/baseline/run.sh
-after && bash out/baseline/compare.sh` 10/10 IDENTICAL) — an opponent's weight is scaled by the
-weighted variance of candidate win rate against it this generation, normalised to mean 1, floored
-at 0.05, same second-pass shape as `--opponent-strength-gamma`, no extra battles, recomputed fresh
-each generation only (not carried across generations, avoiding the circularity risk).
-
-A/B (40 short seeds, 8 generations/pop 40, same fixed stop rule as the Nash round, extended over
-two rounds — 37 seeds first, UNCLEAR at the time, then 3 more seeds under an 8h overnight budget
-until the rule resolved): **NO MEANINGFUL DIFFERENCE, i.e. DROP** — the stop rule fired cleanly at
-the 40-seed batch check. Difference -0.03 pt (control 58.3%, idea 58.3%), ahead in 20 of 40 seeds,
-95% range -0.9 to +0.9 pt (entirely inside the +-1 pt "no meaningful difference" band), 103% of
-control's run time. Checkpoints along the way: 10 seeds -2.3..+2.4, 20 seeds -1.9..+0.8, 30 seeds
--1.2..+0.9, 40 seeds -0.9..+0.9 (fires). Full report: `out/informativeness-ab.md` / `.html` (local,
-gitignored). Not shipped; the switch is off by default and the branch is not merged.
+Tried and dropped — full writeup, verdict, stop rule, and per-seed detail on the
+[Informativeness Weights](Informativeness-Weights) page.

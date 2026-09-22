@@ -8,3 +8,4 @@
 - [Development and Tests](Development-and-Tests)
 - [Research](Research)
 - [Nash Averaging](Nash-Averaging)
+- [Informativeness Weights](Informativeness-Weights)
