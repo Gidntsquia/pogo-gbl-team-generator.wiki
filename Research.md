@@ -13,7 +13,7 @@ judged the result from a picture.
 | 2 | Nash averaging (opponent weights from a maximin mixture) | **Tried, DROPPED** — see [Nash Averaging](Nash-Averaging): -2.1 pt short (20 seeds, range -3.8..-0.3), -2.9 pt long (10 seeds, range -6.1..+0.3) |
 | 3 | Hoeffding Races (per-team confidence-interval early stop) | Not built — same insertion point and goal as Sequential Halving; the research report says pick one. Halving was picked (fixed schedule, no per-team statistics to tune) |
 | 4 | MAP-Elites archive | Not built — diversity, not speed or team quality; needs chosen descriptors |
-| 5 | Coevolution evaluation methods / informativeness weights (weight each opponent by how much it separates candidates) | **Tried, UNCLEAR (not finished)** — see below: -0.01 pt over 37 seeds (range -1.0..+1.0), not shipped |
+| 5 | Coevolution evaluation methods / informativeness weights (weight each opponent by how much it separates candidates) | **Tried, DROPPED (no meaningful difference)** — see below: -0.03 pt over 40 seeds (range -0.9..+0.9), not shipped |
 | 6 | PSRO / alpha-Rank | Not built — needs a full payoff table per generation and a solver; the larger change |
 | 7 | Spinning-top games | Not built — descriptive analysis only, no in-app change |
 | 8 | Prioritised fictitious self-play | Not built — changes fitness away from meta win rate, against `docs/fitness-symmetry.md` |
@@ -53,13 +53,11 @@ weighted variance of candidate win rate against it this generation, normalised t
 at 0.05, same second-pass shape as `--opponent-strength-gamma`, no extra battles, recomputed fresh
 each generation only (not carried across generations, avoiding the circularity risk).
 
-A/B (37 short seeds, 8 generations/pop 40, ~4h budget, same fixed stop rule as the Nash round):
-**UNCLEAR (not finished)** — difference -0.01 pt (control 58.3%, idea 58.3%), ahead in 19 of 37
-seeds, 95% range -1.0 to +1.0 pt, 103% of control's run time. The stop rule's every-10-seed
-checkpoints never landed decisively (closest, at 30 seeds: range -1.2..+0.9, just short of the
-"no meaningful difference" band); the run used its full budget before reaching the next
-checkpoint at 40. Practically the measured difference sits right on zero and well inside the
-"no meaningful difference" band, so more seeds would likely read as a drop, but that is an
-observation, not the fixed rule's actual verdict. Full report:
-`out/informativeness-ab.md` / `.html` (local, gitignored). Not shipped; the switch is off by
-default and the branch is not merged.
+A/B (40 short seeds, 8 generations/pop 40, same fixed stop rule as the Nash round, extended over
+two rounds — 37 seeds first, UNCLEAR at the time, then 3 more seeds under an 8h overnight budget
+until the rule resolved): **NO MEANINGFUL DIFFERENCE, i.e. DROP** — the stop rule fired cleanly at
+the 40-seed batch check. Difference -0.03 pt (control 58.3%, idea 58.3%), ahead in 20 of 40 seeds,
+95% range -0.9 to +0.9 pt (entirely inside the +-1 pt "no meaningful difference" band), 103% of
+control's run time. Checkpoints along the way: 10 seeds -2.3..+2.4, 20 seeds -1.9..+0.8, 30 seeds
+-1.2..+0.9, 40 seeds -0.9..+0.9 (fires). Full report: `out/informativeness-ab.md` / `.html` (local,
+gitignored). Not shipped; the switch is off by default and the branch is not merged.
