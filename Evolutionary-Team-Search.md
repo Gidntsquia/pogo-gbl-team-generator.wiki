@@ -225,7 +225,6 @@ already produced, with no extra battles run to collect them.
 opponents in R growing slices and drops the weaker teams after each round, so cut teams
 skip most of their battles. **On by default at R=3**; `--halving-rounds 0` turns it off, and the search is then byte-identical to the old full grid. A run started before the default changed has no `halvingRounds` in its config and refuses to resume; resume it with `--halving-rounds 0` or start a new run.
 
-Measured over 20 short seeds against the default (halving R=3), scored on 60 held-out opponents: -2.1 pt
-(95% range -3.8 to -0.3), 1.08x wall-clock; longer runs (10 seeds, 16 gens, pop 80): -2.9 pt (range -6.1 to +0.3).
-Verdict **DROP**: it stays off. Offline diagnostic:
-`node scripts/nash-diagnostic.mjs capture <run-dir>` then `report <run>` compares the two rankings on existing checkpoints.
+Sequential Halving was measured and kept (see [Research](Research) for the numbers and every idea's
+verdict). A different opponent-weighting idea, Nash averaging, was tried separately and dropped — see
+[Nash Averaging](Nash-Averaging).

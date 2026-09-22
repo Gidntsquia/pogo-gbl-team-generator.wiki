@@ -6,3 +6,5 @@
 - [Evolutionary Team Search](Evolutionary-Team-Search)
 - [Shared Collections](Shared-Collections)
 - [Development and Tests](Development-and-Tests)
+- [Research](Research)
+- [Nash Averaging](Nash-Averaging)
