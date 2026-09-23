@@ -9,3 +9,4 @@
 - [Research](Research)
 - [Nash Averaging](Nash-Averaging)
 - [Informativeness Weights](Informativeness-Weights)
+- [Hoeffding Races](Hoeffding-Races)

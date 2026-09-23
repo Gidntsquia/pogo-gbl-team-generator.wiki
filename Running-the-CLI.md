@@ -109,6 +109,9 @@ most runs touch:
   --pool P               candidate sampling pool size, in species (default: whole collection)
   --curated-ratio R      curated-vs-evolved opponent mix
   --no-evolutions        score mons only in the form you own
+  --halving-rounds R     Sequential Halving rounds (default 3; 0 = off)
+  --hoeffding-races      use Hoeffding Races instead of Halving (off by default;
+                         --hoeffding-confidence F defaults to 0.1) -- see Hoeffding-Races
   --config PATH          JSON of {"flag-name": value} pairs applied before individual flags
   --seed-from PATH       start generation 0 from another run's checkpoint
   --out-dir DIR / --out PATH / --html PATH / --no-html

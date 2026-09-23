@@ -228,3 +228,7 @@ skip most of their battles. **On by default at R=3**; `--halving-rounds 0` turns
 Sequential Halving was measured and kept (see [Research](Research) for the numbers and every idea's
 verdict). A different opponent-weighting idea, Nash averaging, was tried separately and dropped — see
 [Nash Averaging](Nash-Averaging).
+
+### Hoeffding Races (`--hoeffding-races`, off by default)
+
+A supported alternative to Sequential Halving on `main`. Instead of a fixed 3-slice schedule it reveals opponents in chunks of 10 and cuts a team only when its win-rate confidence interval falls below the median team's. `--hoeffding-races` replaces Halving for the run; `--hoeffding-confidence` defaults to 0.1. It measured about equal to Halving (0.97x battles, -0.57 pt quality), so Halving stays the default. See [Hoeffding Races](Hoeffding-Races).

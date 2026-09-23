@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 250" width="720" height="250" role="img" aria-label="Hoeffding vs Halving: cost and quality">
+<rect width="720" height="250" fill="#fff"/>
+<text x="40" y="26" font-family="system-ui,Helvetica,Arial,sans-serif" font-size="13" fill="#222" font-weight="600">Cost: battles per run, Halving = 1.00</text>
+<text x="400" y="26" font-family="system-ui,Helvetica,Arial,sans-serif" font-size="13" fill="#222" font-weight="600">Quality: held-out win rate vs Halving (points)</text>
+<line x1="273.33333333333337" y1="60" x2="273.33333333333337" y2="170" stroke="#888" stroke-dasharray="3 3"/>
+<text x="273.33333333333337" y="54" font-family="system-ui,Helvetica,Arial,sans-serif" fill="#222" text-anchor="middle" font-size="11">Halving 1.00</text>
+<rect x="40" y="95" width="218.6" height="40" fill="#c2410c"/>
+<text x="252.62603493924922" y="120" font-family="system-ui,Helvetica,Arial,sans-serif" text-anchor="end" font-size="15" font-weight="700" fill="#fff">0.97</text>
+<text x="40" y="195" font-family="system-ui,Helvetica,Arial,sans-serif" fill="#222" font-size="11">Saves 3%</text>
+<line x1="540" y1="60" x2="540" y2="170" stroke="#888" stroke-dasharray="3 3"/>
+<text x="540" y="54" font-family="system-ui,Helvetica,Arial,sans-serif" fill="#222" text-anchor="middle" font-size="11">equal</text>
+<line x1="440.0" y1="115" x2="607.8" y2="115" stroke="#c2410c" stroke-width="3"/>
+<circle cx="523.9" cy="115" r="7" fill="#c2410c"/>
+<text x="523.9" y="100" font-family="system-ui,Helvetica,Arial,sans-serif" fill="#222" text-anchor="middle" font-size="13" font-weight="700">-0.6</text>
+<text x="400" y="195" font-family="system-ui,Helvetica,Arial,sans-serif" fill="#222" font-size="11">95% range -3.6 to +2.4 (10 seeds)</text>
+<text x="40" y="235" font-family="system-ui,Helvetica,Arial,sans-serif" font-size="13" fill="#222" font-weight="700">About equal: same cost, same quality. Halving stays the default.</text>
+</svg>
