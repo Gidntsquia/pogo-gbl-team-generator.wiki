@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 250" width="720" height="250" role="img" aria-label="Hyperband vs Halving: cost and quality">
+<rect width="720" height="250" fill="#fff"/>
+<text x="40" y="26" font-family="system-ui,Helvetica,Arial,sans-serif" font-size="13" fill="#222" font-weight="600">Cost: battles per run, Halving = 1.00</text>
+<text x="400" y="26" font-family="system-ui,Helvetica,Arial,sans-serif" font-size="13" fill="#222" font-weight="600">Quality: held-out win rate vs Halving (points)</text>
+<line x1="133.33333333333331" y1="60" x2="133.33333333333331" y2="170" stroke="#888" stroke-dasharray="3 3"/>
+<text x="133.33333333333331" y="54" font-family="system-ui,Helvetica,Arial,sans-serif" fill="#222" text-anchor="middle" font-size="11">Halving 1.00</text>
+<rect x="40" y="95" width="154.5" height="40" fill="#1d4ed8"/>
+<text x="188.48099115329805" y="120" font-family="system-ui,Helvetica,Arial,sans-serif" text-anchor="end" font-size="15" font-weight="700" fill="#fff">1.33</text>
+<text x="40" y="195" font-family="system-ui,Helvetica,Arial,sans-serif" fill="#222" font-size="11">Costs 33% more</text>
+<line x1="540" y1="60" x2="540" y2="170" stroke="#888" stroke-dasharray="3 3"/>
+<text x="540" y="54" font-family="system-ui,Helvetica,Arial,sans-serif" fill="#222" text-anchor="middle" font-size="11">equal</text>
+<line x1="523.6" y1="115" x2="595.6" y2="115" stroke="#1d4ed8" stroke-width="3"/>
+<circle cx="559.6" cy="115" r="7" fill="#1d4ed8"/>
+<text x="559.5833333333333" y="100" font-family="system-ui,Helvetica,Arial,sans-serif" fill="#222" text-anchor="middle" font-size="13" font-weight="700">+0.7</text>
+<text x="400" y="195" font-family="system-ui,Helvetica,Arial,sans-serif" fill="#222" font-size="11">95% range -0.6 to +2.0 (28 seeds)</text>
+<text x="40" y="235" font-family="system-ui,Helvetica,Arial,sans-serif" font-size="13" fill="#222" font-weight="700">Verdict: DROP</text>
+</svg>
