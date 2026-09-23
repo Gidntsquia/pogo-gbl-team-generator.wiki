@@ -17,7 +17,7 @@ judged the result from a picture.
 | 6 | PSRO / alpha-Rank | Not built — needs a full payoff table per generation and a solver; the larger change |
 | 7 | Spinning-top games | Not built — descriptive analysis only, no in-app change |
 | 8 | Prioritised fictitious self-play | Not built — changes fitness away from meta win rate, against `docs/fitness-symmetry.md` |
-| 9 | Hyperband | Not built — a bracketed variant of Sequential Halving; only worth it if halving shows first-slice noise hurting |
+| 9 | Hyperband | Built as off-by-default `--hyperband` on branch `experiments/hyperband` (not merged). A/B over 28 seeds: DROP -- 133% of Halving's battles, held-out +0.7 pt (95% range -0.6 to +2.0), so no gain worth the cost. Simplified variant (groups share rounds) |
 | 10 | Novelty search | Not built — diversity bonus that competes with the existing core-rivalry penalty |
 | 11 | Surrogate models | Not built — general overview, no evidence for discrete co-evolving targets |
 | 12 | VGC-Bench | Not built — doubles with hidden information; does not transfer to GBL 3v3 |
