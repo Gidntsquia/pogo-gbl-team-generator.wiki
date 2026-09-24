@@ -23,6 +23,7 @@ judged the result from a picture.
 | 12 | VGC-Bench | Not built — doubles with hidden information; does not transfer to GBL 3v3 |
 | 13 | Pokemon AI at rank 33 | Not built — nothing measurable to build |
 | 14 | POET | Not built — would starve the pool of real meta threats |
+| 15 | Sampled combats (each candidate fights a random 1/K of the opponents) | **Tried on `experiments/sampled-combats`, one arm KEEP, three DROP** (18 seeds, cost within 10% of Halving R=3, held-out quality vs control 58.6%): 1/2 + Halving **KEEP** +1.6 pt (95% range +0.1..+3.1, 0.93x battles); 1/2, no Halving DROP +0.4 (-1.6..+2.5, 0.95x); 1/4, no Halving DROP -0.3 (-2.6..+2.0, 0.92x); 1/4 + Halving DROP -1.4 (-3.4..+0.6, 0.94x). Off by default, not merged. |
 
 Speed-only ideas (from `out/speed-report.md`, not part of the numbered 14): more threads (already
 default), larger scenario memo (measured, no wall-clock gain for 5x memory — dropped), persisted
