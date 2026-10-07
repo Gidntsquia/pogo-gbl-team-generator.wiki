@@ -6,6 +6,7 @@
 - [Evolutionary Team Search](Evolutionary-Team-Search)
 - [Shared Collections](Shared-Collections)
 - [Development and Tests](Development-and-Tests)
+- [MCP Server Token Costs](MCP-Server-Token-Costs)
 - [Research](Research)
 - [Nash Averaging](Nash-Averaging)
 - [Informativeness Weights](Informativeness-Weights)
