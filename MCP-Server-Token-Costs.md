@@ -84,7 +84,7 @@ Sessions whose first message starts "Report on … status" or "Check … status"
 | raw-status median, n=15 (real sessions) | 454,852 |
 | live MCP session | 39,691 |
 
-The expected ordering "raw status cheaper than the offline Bash estimate" is **not what the data shows**, and the comparison is not like for like: the offline figure counts only tool-result tokens, the raw-status figure is a whole session (system prompt, project instructions, every turn). Real status requests mostly ran on Opus 5.5 with a median of about 11 turns and 8 Bash calls, against 5 turns and 4 calls in the synthetic task. Against the live Bash session, MCP status is 73k FE cheaper; against the raw-status median it is about 415k cheaper.
+The expected ordering "raw status cheaper than the offline Bash estimate" is **not what the data shows**, and the comparison is not like for like: the offline figure counts only tool-result tokens, the raw-status figure is a whole session (system prompt, project instructions, every turn). Real status requests ran on a mix of Sonnet, Opus 5.5 and one Fable with a median of 11 turns and 7 Bash calls, against 5 turns and 4 calls in the synthetic task. Against the live Bash session, MCP status is 73k FE cheaper; against the raw-status median it is about 415k cheaper.
 
 ## Last 20 sessions and per-cycle projection 📅
 
