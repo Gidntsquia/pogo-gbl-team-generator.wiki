@@ -114,3 +114,7 @@ Inline is how the server runs now. The session slice shifted between rounds, so 
 - **Before and after on status (live FE):** MCP 54,979 → 39,691 (3 → 2 turns); Bash 111,958 → 112,780.
 - **Raw-status baseline:** n=15, median 454,852 FE tokens / $0.36.
 - **Did not work:** shrinking the schema to make tools load inline (no threshold exists); disabled servers do not appear in `claude mcp list`, so "shows extra disabled" is only visible by absence; the report trust check (MCP ≤ Bash) still misses by 2.6k FE; the ordering "raw status cheaper than offline Bash" does not hold, for the unit reason above.
+
+## Follow-up: report task, second fix (2026-10-07)
+
+Turn-by-turn, the MCP report session against its Bash twin: turn 1 read 13,869 cached tokens against 12,260 and turn 2 read 31,143 against 29,543, so the inline schema costs about 1.6k per turn; the MCP result (361 tokens of `status_sim` text) wrote 492 new tokens against 232 for `ls`. Output was a few tokens either way, and the agent never read the HTML. Fix: `get_report` returns to `pogo-sim` as a path-only tool (builds the report if missing or stale, result is one line). Three paired live runs afterwards (MCP vs Bash FE): 31,377 vs 37,054, 50,276 vs 71,572 (Bash took 3 turns), 50,276 vs 47,519. MCP was cheaper in two of three; the loss is the fixed ~1.6k-per-turn schema, and cold-cache runs swing both sides by 10k+. The tool list is now 10 tools.
