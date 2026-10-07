@@ -53,7 +53,7 @@ Cause, from the first measurement session and its Bash twin: Claude Code **defer
 
 So deferral is unconditional by default; the only size rule is `ENABLE_TOOL_SEARCH=auto:N` (a percentage of the context window), which is not the lever here. The fix is `"alwaysLoad": true` on `pogo-sim` (documented at code.claude.com/docs/en/mcp.md, "Exempt a server from deferral"; I also confirmed it with a one-tool test server). Result in a fresh `claude -p` session: the first tool call is `mcp__pogo-sim__status_sim`, no `ToolSearch`.
 
-After the fix the report task still loses by about 2.6k FE, for two reasons: the nine inline schemas (about 1,900 tokens) are read on both turns, and `status_sim` (the new report path, since `get_report` moved to extra) returns 361 tokens against 248 for the Bash `ls` and `echo`. The user's trust check "MCP report live ≤ Bash report live" is **not met**.
+After the fix the report task still loses by about 2.6k FE, for two reasons: the inline schemas (about 1,900 tokens) are read on both turns, and `status_sim` (the new report path, since `get_report` moved to extra) returns 361 tokens against 248 for the Bash `ls` and `echo`. The user's trust check "MCP report live ≤ Bash report live" is **not met**.
 
 ## Per-task results 📊
 
@@ -62,12 +62,12 @@ Offline = tokens in tool results the model reads (offline tokenizer, characters 
 | task | offline MCP old → new | offline Bash old → new | live MCP FE old → new | live Bash FE old → new | live MCP saves (new) |
 |---|---:|---:|---:|---:|---:|
 | launch | 280 → 314 | 15,004 → 16,852 | 87,842 → 65,283 | 88,396 → 137,284 | 72,001 |
-| status (smoke run) | 4,342 → 1,390 | 8,505 → 9,557 | 54,979 → 39,691 | 111,958 → 112,780 | 73,089 |
-| status (full 100-gen run) | 5,337 → 1,828 | 10,551 → 11,849 | n/a | n/a | n/a |
+| status (smoke run, depth 15) | 4,342 → 722 | 8,505 → 9,689 | 54,979 → 39,777 | 111,958 → 111,437 | 71,660 |
+| status (full 100-gen run, depth 15) | 5,337 → 924 | 10,551 → 12,019 | n/a | n/a | n/a |
 | stop+resume | 840 → 944 | 1,127 → 1,265 | 140,113 → 206,310 | 183,034 → 211,011 | 4,701 |
 | report | 192 → 361 | 221 → 248 | 61,803 → 39,592 | 37,117 → 36,994 | **-2,598 (MCP cost more)** |
 
-Live Bash cells moved a lot between rounds (launch 88k → 137k, with 6 turns against 4) because one run per cell is noisy; the live savings above are the comparison, not either column alone. `status_sim` now returns text only (the JSON blob repeated every line), which is why its offline cost fell from 4.3k to 1.4k.
+Live Bash cells moved a lot between rounds (launch 88k → 137k, with 6 turns against 4) because one run per cell is noisy; the live savings above are the comparison, not either column alone. `status_sim` now returns text only (the JSON blob repeated every line), and then compact plain text (abbreviated names, 3-decimal fitness without the leading zero, 80-character log line), which is why its offline cost fell from 4.3k to 0.7k at the default depth of 15.
 
 ## Schema overhead
 
@@ -105,13 +105,13 @@ Inline is how the server runs now. The session slice shifted between rounds, so 
 
 ## Changes in this round (2026-10-07)
 
-- **Tools:** `pogo-sim` keeps 9 tools (run_standard, run_meta, status_sim, list_runs, tail_log, stop_sim, cancel_stop, resume_sim, check_oom). The other 14 moved to `pogo-sim-extra` (`mcp/server-extra.mjs`), disabled by default through `disabledMcpjsonServers` in `.claude/settings.json`. Shared helpers are in `mcp/common.mjs`.
+- **Tools:** `pogo-sim` keeps 10 tools (run_standard, run_meta, status_sim, list_runs, tail_log, stop_sim, cancel_stop, resume_sim, check_oom, get_report). The other 13 moved to `pogo-sim-extra` (`mcp/server-extra.mjs`), disabled by default through `disabledMcpjsonServers` in `.claude/settings.json`. Shared helpers are in `mcp/common.mjs`.
 - **ToolSearch cause:** Claude Code deferred all pogo-sim tools, costing a third turn (cache write 17,735 + read 12,272 on turn 1, 30,007 read on turn 2) on the report task.
 - **What fixed it:** `"alwaysLoad": true` on `pogo-sim` in `.mcp.json`. Shrinking the schema did not (see the threshold table). First call is now the real tool on turn 1.
-- **Report path:** `status_sim` on a DONE run ends with `report: <absolute html path>` and renders the report if stale. `get_report` and the report resource moved to extra.
-- **Status output:** text only; the duplicated JSON is gone (offline 4.3k → 1.4k tokens).
+- **Report path:** `status_sim` on a DONE run ends with `report: <absolute html path>` and renders the report if stale. `get_report` (path only) is in core; the report resource moved to extra.
+- **Status output:** compact text, default depth 15; the duplicated JSON is gone (offline 4.3k → 0.7k tokens; full 100-gen run 5.3k → 0.9k).
 - **Before and after on the report task (live FE, MCP vs Bash):** before 61,803 vs 37,117 (3 vs 2 turns); after 39,592 vs 36,994 (2 vs 2 turns). Gap fell from 24.7k to 2.6k but did not reach zero.
-- **Before and after on status (live FE):** MCP 54,979 → 39,691 (3 → 2 turns); Bash 111,958 → 112,780.
+- **Before and after on status (live FE):** MCP 54,979 → 39,777 (3 → 2 turns); Bash 111,958 → 111,437 (5 turns).
 - **Raw-status baseline:** n=15, median 454,852 FE tokens / $0.36.
 - **Did not work:** shrinking the schema to make tools load inline (no threshold exists); disabled servers do not appear in `claude mcp list`, so "shows extra disabled" is only visible by absence; the report trust check (MCP ≤ Bash) still misses by 2.6k FE; the ordering "raw status cheaper than offline Bash" does not hold, for the unit reason above.
 
