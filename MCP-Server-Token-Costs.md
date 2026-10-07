@@ -2,6 +2,8 @@
 
 This page measures what the project-scoped `pogo-sim` MCP server (`mcp/server.mjs`) costs and saves, in tokens and dollars, against doing the same sim operations with plain Bash. All numbers come from `scripts/mcp-token-cost.mjs`; the source of each is labelled. Prices are the official list prices fetched 2026-10-07 from https://platform.claude.com/docs/en/about-claude/pricing.
 
+**Bottom line.** Yes, modestly: per plan→worker→eval cycle the server saves about 158,000 Fable-Equivalent (FE) tokens ($0.24) when tool schemas load on demand, which is how Claude Code ran in the live sessions. If every schema were sent on every turn it would be a wash (−3,200 FE tokens, +$0.06). Extrapolation from 20 sessions, not a measurement.
+
 ## What was compared 🧪
 
 Four operations an agent performs on a sim, each done two ways: through the MCP tools, and through Bash (`scripts/sim.sh`, `evolve.mjs`, reading `RUNBOOK.md` and logs). Tasks: status, launch, stop+resume, report. Offline numbers tokenise the actual tool results of a real run of each way. Live numbers are real `claude -p` sessions (model `claude-sonnet-5-5`), one per task per way, with pogo-sim enabled or disabled; sims were smoke-size (`fixtures/sample-pokegenie.csv`, 3 generations, population 12, 8 opponents, 2 threads) and were deleted afterwards.
@@ -60,17 +62,28 @@ Source: session logs, aggregate counts only (`out/mcp-token-cost/sessions.md`). 
 - Bash calls: 2 to 46 per session; of these 0 to 26 were sim-ops (matching `sim.sh`, `evolve.mjs`, `out/evolve-`, `render-report`, `kill`). No session used MCP calls: the server was not adopted in these sessions.
 - Cycles: 1 complete plan->worker->evaluator cycle of 3 sessions, 4.54M FE tokens and $4.31; 4 partial cycles.
 
-## Amortized projection 📈
+## Amortized projection per plan→worker→eval cycle 📈
 
-This section is an extrapolation, not a measurement. Per role, tasks per session = sim-op Bash calls per session / 3.25 Bash calls per task; the gross saving is 4,879 tokens per task, priced as one cache write plus a cache read on half the turns. The schema costs one write plus a read on every later turn (full) or tool names only (deferred, 12 tokens per tool, approximated).
+Extrapolation, not a measurement. The headline is per cycle (one planner session, then one or more worker or interactive sessions, then one evaluator session; the sampled complete cycle had one of each). Per role, tasks per session = sim-op Bash calls per session / 3.3 Bash calls per task; the gross saving is 4,801 tokens per task, priced as one cache write plus a cache read on half the turns. The schema costs one write plus a read on every later turn (full) or tool names only (deferred, 12 tokens per tool, approximated).
 
-| role | model | sessions sampled | turns | tasks/session | gross saving FE | net FE, full schema | net FE, deferred | net $, full / deferred |
-|---|---|---:|---:|---:|---:|---:|---:|---|
-| planner | fable-5-1 | 3 | 10 | 1.03 | 30,023 | -17,797 | 27,263 | -$0.00007 / $0.100 |
-| worker | sonnet-5-5 | 13 | 14 | 2.27 | 63,613 | 13,513 | 60,722 | $0.028 / $0.058 |
-| evaluator | opus-5-5 | 2 | 19 | 2.46 | 93,672 | 24,811 | 89,698 | $0.063 / $0.115 |
+| role in cycle | sessions per cycle | net FE (deferred schema) | net $ (deferred) | net FE (full schema) | net $ (full) |
+|---|---:|---:|---:|---:|---:|
+| planner | 1.0 | 26,783 | $0.098 | -17,527 | $-0.000 |
+| worker | 1.0 | 79,453 | $0.064 | 19,487 | $0.031 |
+| evaluator | 1.0 | 52,103 | $0.073 | -5,205 | $0.024 |
+| **cycle total** | | 158,339 | $0.236 | -3,245 | $0.055 |
 
-Per complete cycle: 20,527 FE tokens ($0.092) with the full schema, 177,682 FE tokens ($0.273) deferred. Whole project (17 planner, 26 worker, 21 evaluator, 197 interactive sessions, 261 logs; the spec said 252): 3.2M FE tokens ($7.63) full schema, 15.9M FE tokens ($17.03) deferred. The evaluator row rests on 2 sessions and the planner on 3.
+Why the signs differ. Every role pays the schema once per session whether or not it runs sims. Planners run few sim operations, so with the full schema their saving is below the schema cost and their row is negative. FE tokens and dollars can disagree in sign (evaluator: −5,205 FE, +$0.024) because the schema is mostly cache reads, which are priced differently from the cache-written results across models. Single live runs can be negative too (report: the MCP agent spent an extra turn loading schemas) because one run is noisy. Only the cycle total matters for the verdict above.
+
+Secondary: per role, per session.
+
+| role | model | sessions | turns/session | tasks/session | gross saving FE | schema (full) FE | net FE (full schema) | net $ (full schema) | net FE (deferred schema) | net $ (deferred) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| planner | claude-fable-5-1 | 3 | 10 | 1.03 | 29,543 | 47,070 | -17,527 | $-0.000 | 26,783 | $0.098 |
+| worker | claude-sonnet-5-5 | 12 | 18 | 2.38 | 83,188 | 63,701 | 19,487 | $0.031 | 79,453 | $0.064 |
+| evaluator | claude-opus-5-5 | 3 | 17 | 1.64 | 55,672 | 60,877 | -5,205 | $0.024 | 52,103 | $0.073 |
+
+Whole project (17 planner, 27 worker, 22 evaluator, 196 interactive sessions; extrapolation from the sampled per-role means): net 3,933,131 FE tokens / $7.54 (full schema); 19,319,631 FE tokens / $17.55 (deferred). The evaluator row rests on 3 sessions and the planner on 3.
 
 ## Observations 📝
 
