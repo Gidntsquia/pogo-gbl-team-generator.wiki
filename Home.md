@@ -48,6 +48,10 @@ simulated battle runs pvpoke's own vendored engine code.
   players can *both* field, and rank teams either of you could run.
 - **[Development and Tests](Development-and-Tests)** — the test tiers and
   what to run when.
+- **[MCP Server](MCP-Server)** — the `pogo-sim` tools Claude Code uses to
+  launch, watch, stop, and resume runs.
+- **[MCP Server Token Costs](MCP-Server-Token-Costs)** — what the MCP server
+  saves against doing the same work through Bash.
 
 ## Building the CSV from a screen recording
 

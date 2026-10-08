@@ -1,0 +1,35 @@
+# MCP Server
+
+Source: `mcp/server.mjs`, `mcp/server-extra.mjs`, `mcp/soft-stop.mjs`, `.mcp.json`. Section numbers refer to [RUNBOOK.md](https://github.com/Gidntsquia/pogo-gbl-team-generator/blob/main/RUNBOOK.md) in the repo. Why the server is set up this way, with measurements, is on [MCP Server Token Costs](MCP-Server-Token-Costs).
+
+`.mcp.json` registers two servers, `pogo-sim` and `pogo-sim-extra`, for Claude Code sessions in this folder only. `pogo-sim` has
+`"alwaysLoad": true`, so its tool schemas load inline on turn 1 (otherwise Claude Code defers
+every MCP tool behind a `ToolSearch` turn, whatever its size). `pogo-sim-extra` is off by default
+via `disabledMcpjsonServers` in `.claude/settings.json`; to use it for a session, remove it
+from that list (or run `/mcp` and enable it). Every launch is detached, so closing the session
+never kills a sim.
+
+## pogo-sim
+
+Always loaded. It holds the tools used in 4+ of the last 20 sessions, plus the run lifecycle tools.
+
+| tool | RUNBOOK counterpart |
+|---|---|
+| `run_standard`, `run_meta` | section 3 `scripts/sim.sh [--meta]` (`dry_run` prints the command; `extra` goes after `--`) |
+| `status_sim` (default depth 15, compact text), `list_runs`, `tail_log` | `sim.sh status`, `tail -f`, section 2. `status_sim` on a DONE run ends with `report: <abs html path>` (renders if stale) |
+| `stop_sim` (`after_generation` / `hard`), `cancel_stop` | section 4; soft stop = detached `mcp/soft-stop.mjs` (polls every 10 s, SIGTERM after the next checkpoint) |
+| `resume_sim` | section 4 resume; flags rebuilt from the checkpoint `config`, non-fingerprint flags from `out/evolve-NAME/launch.json` |
+| `check_oom` | earlyoom journal grep |
+
+## pogo-sim-extra
+
+Off by default. Setup checks, raw runs, analysis scripts, and collection builders.
+
+| tool | RUNBOOK counterpart |
+|---|---|
+| `get_report` | builds the HTML report of a finished run (if missing or stale), returns only its path (rarely used, so not in `pogo-sim`) |
+| `preflight`, `smoke_test`, `check_sim` | section 1 checks, `--quick` trial, `evolve.mjs --check` |
+| `run_raw` | bare `node scripts/evolve.mjs` recipe; any `--help` flag, typos rejected with a suggestion |
+| `list_collections` | section 2 |
+| resource `pogo-sim://runs/{name}/report.html`, `render_report`, `chart_top_teams`, `fitness_sides`, `symmetry_gap`, `build_curated_from_meta` | section 5 |
+| `build_shared_collection`, `build_meta_collection`, `refresh_usage` | section 6 |
