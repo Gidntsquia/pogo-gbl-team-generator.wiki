@@ -16,7 +16,7 @@ Always loaded. It holds the tools used in 4+ of the last 20 sessions, plus the r
 | tool | RUNBOOK counterpart |
 |---|---|
 | `run_standard`, `run_meta` | section 3 `scripts/sim.sh [--meta]` (`dry_run` prints the command; `extra` goes after `--`) |
-| `status_sim` (default depth 15, compact text), `list_runs`, `tail_log` | `sim.sh status`, `tail -f`, section 2. `status_sim` on a DONE run ends with `report: <abs html path>` (renders if stale) |
+| `status_sim`, `list_runs`, `tail_log` | `sim.sh status`, `tail -f`, section 2. `status_sim` needs no name: it picks the live run, or the most recently launched one if several are live. One call returns the run header (state, generation, s/gen, ETA, memory) plus top candidate teams, candidate mons, opponent teams, and opponent mons (`teams` default 15, `mons` default 5). On a DONE run it ends with `report: <abs html path>` (renders if stale). `list_runs` is only for listing run names and states |
 | `stop_sim` (`after_generation` / `hard`), `cancel_stop` | section 4; soft stop = detached `mcp/soft-stop.mjs` (polls every 10 s, SIGTERM after the next checkpoint) |
 | `resume_sim` | section 4 resume; flags rebuilt from the checkpoint `config`, non-fingerprint flags from `out/evolve-NAME/launch.json` |
 | `check_oom` | earlyoom journal grep |
