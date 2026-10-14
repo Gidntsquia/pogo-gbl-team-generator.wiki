@@ -38,7 +38,7 @@ Both sides of every matchup are *sampled* (see `src/meta/usage.js`,
   weight derived from pvpoke's own ranking score for the cap (higher score,
   higher weight, tunable via a documented exponent) so meta staples are more
   likely to be picked without the fringe being zeroed out. A committed
-  snapshot (`data/meta-usage.json`) can override the vendored scores; see below.
+  snapshot (`meta-usage.json`) can override the vendored scores; see below.
 - **Opponent teams** (`--opponents-per-gen`, `--curated-ratio`): a mixture of
   curated teams (a `--curated-ratio` fraction) plus weighted-random 3-mon
   compositions that evolve over the run. The composed half draws from a
@@ -59,7 +59,7 @@ node scripts/refresh-usage.mjs
 ```
 
 This fetches pvpoke's live Great League rankings JSON and writes
-`data/meta-usage.json`. A network failure never breaks anything: the loader
+`meta-usage.json` in `data/`. A network failure never breaks anything: the loader
 falls back to the vendored rankings file whenever the snapshot is missing,
 unparseable, or malformed.
 
@@ -75,7 +75,7 @@ switch scenario starts mid-energy, simulating a counter-pick). These are
 that pick composed opponents' leads and score a team's back line, not a
 replacement for the real 3v3 battle results. They
 are cp-aware (follow `--cp`, same as everything else) and, like the usage
-weights above, prefer a committed freshness snapshot (`data/meta-roles.json`,
+weights above, prefer a committed freshness snapshot (`meta-roles.json` in `data/`,
 same shape convention) over the vendored rankings when one is present and
 valid for the league being run — no live-refresh script ships for this yet;
 a snapshot would need to be hand-authored or added later.
