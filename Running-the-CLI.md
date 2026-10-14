@@ -213,8 +213,7 @@ scripts/sim.sh my.csv --name mine --threads 4
 - A threaded run's results are **bit-identical** to a serial run's, not just
   rank-equivalent — several distinct reused-instance state-leak mechanisms
   that used to cause rare cross-run drift (see `src/engine/README.md`'s
-  "Resolved: battle order and reused-instance state" section for the full
-  history) are all fixed. `--threads` trades nothing for its wall-clock
+  "Battle order and reused-instance state" section) are all fixed. `--threads` trades nothing for its wall-clock
   speed; it is not an approximation of the serial path.
 
 `scripts/bench.mjs` measures raw battle throughput if you want to compare

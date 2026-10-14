@@ -14,8 +14,7 @@ own rankings.
   player-1 side edge; keeping candidates on a fixed side makes that edge cancel
   out in the *relative* ranking, but it means the *absolute* win% numbers carry
   a small constant offset. Trust the ranking; treat the absolute percentages as
-  directional. `docs/fitness-symmetry.md` in the repo covers the remaining
-  asymmetries.
+  directional.
 - **Fitness**: the default `battle-reality` metric blends win rate with a
   snowball term (lead exchanges won), a closer term, a consistency term, and a
   type-coverage term. See [Evolutionary Team Search](Evolutionary-Team-Search).

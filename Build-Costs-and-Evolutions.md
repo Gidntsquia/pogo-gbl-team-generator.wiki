@@ -66,8 +66,7 @@ Two fields deliberately do not carry over to an evolved variant:
 
 - **CP** — the CSV's value belongs to the unevolved form; the engine
   recomputes it from the evolved base stats.
-- **Current moves** — the evolved form has a different movepool, so under
-  `--current-moves` the variant falls back to pvpoke's recommended moveset,
+- **Current moves** — the evolved form has a different movepool, so when a mon's own moves are used (`--meta-mode`) the variant falls back to pvpoke's recommended moveset,
   with a warning saying so.
 
 Evolution data comes from vendor/pvpoke's own `family.evolutions`. The candy
@@ -84,6 +83,4 @@ totals don't express that blocker.
 
 Expansion applies to `scripts/evolve.mjs` (`--no-evolutions` turns it off; it's
 part of the checkpoint config, so flipping it starts a fresh run rather than
-resuming an incompatible one). `scripts/shield-weight-review.mjs` is left
-alone on purpose — it compares shield weightings on a fixed mon set, where
-extra forms would only add noise.
+resuming an incompatible one).

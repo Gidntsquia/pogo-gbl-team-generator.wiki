@@ -8,6 +8,8 @@
 - [Development and Tests](Development-and-Tests)
 - [MCP Server](MCP-Server)
 - [MCP Server Token Costs](MCP-Server-Token-Costs)
+**Research**
+
 - [Research](Research)
 - [Nash Averaging](Nash-Averaging)
 - [Informativeness Weights](Informativeness-Weights)

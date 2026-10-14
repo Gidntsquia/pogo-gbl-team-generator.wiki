@@ -16,7 +16,7 @@ judged the result from a picture.
 | 5 | Coevolution evaluation methods / informativeness weights (weight each opponent by how much it separates candidates) | **Tried, DROPPED (no meaningful difference)** — see [Informativeness Weights](Informativeness-Weights): -0.03 pt over 40 seeds (range -0.9..+0.9), not shipped |
 | 6 | PSRO / alpha-Rank | Not built — needs a full payoff table per generation and a solver; the larger change |
 | 7 | Spinning-top games | Not built — descriptive analysis only, no in-app change |
-| 8 | Prioritised fictitious self-play | Not built — changes fitness away from meta win rate, against `docs/fitness-symmetry.md` |
+| 8 | Prioritised fictitious self-play | Not built — changes fitness away from meta win rate, against the symmetry rule that both GA sides optimize the same fitness |
 | 9 | Hyperband | **Tried, DROPPED** — see [Hyperband](Hyperband): 133% of Halving's battles, held-out +0.7 pt (95% range -0.6 to +2.0), 28 seeds. Simplified variant (groups share rounds) |
 | 10 | Novelty search | Not built — diversity bonus that competes with the existing core-rivalry penalty |
 | 11 | Surrogate models | Not built — general overview, no evidence for discrete co-evolving targets |

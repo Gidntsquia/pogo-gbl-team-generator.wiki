@@ -2,7 +2,7 @@
 
 ## Verdict
 
-**Use the `pogo-sim` MCP server, with `"alwaysLoad": true` (as `.mcp.json` now has it).** Against doing the same sim work through Bash it saves about 80,000 tokens (about $0.15) per plan→worker→eval cycle. About 37,000 of that comes from `alwaysLoad` alone. Turning it off makes you pay an extra lookup turn on every session that touches a sim, and that costs more than the schema it saves.
+**Use the `pogo-sim` MCP server, with `"alwaysLoad": true` (as `.mcp.json` now has it).** Against doing the same sim work through Bash it saves about 80,000 tokens (about $0.15) per work cycle. About 37,000 of that comes from `alwaysLoad` alone. Turning it off makes you pay an extra lookup turn on every session that touches a sim, and that costs more than the schema it saves.
 
 Units: "FE tokens" are the whole-session input and output the model is billed for, weighted by token class. Dollar figures are for Sonnet 5.5. Most cells are one run, so sizes are noisy; the signs are not. The cycle totals are extrapolations from per-session measurements.
 
@@ -22,7 +22,7 @@ The rest of the page is the evidence, in the order you need it:
 
 I mapped every Bash call (and every `mcp__pogo-sim__` call) in your last 20 sessions to the tool that would replace it. A tool is kept if it was used in 4+ sessions, or if it is a sim lifecycle tool you asked to keep. Everything else moved to `pogo-sim-extra`, which is off by default (RUNBOOK says how to turn it on).
 
-Each Bash call, and each `mcp__pogo-sim__` call, is mapped to the tool that replaces it by command pattern (`node scripts/mcp-token-cost.mjs usage --last 20`). Kept = used in 4+ sessions, or a lifecycle tool kept because you said "probably just the sim lifecycle".
+Each Bash call, and each `mcp__pogo-sim__` call, is mapped to the tool that replaces it by command pattern (`node scripts/mcp-token-cost.mjs sessions --last 20`). Kept = used in 4+ sessions, or a lifecycle tool kept because you said "probably just the sim lifecycle".
 
 | tool | sessions | calls | kept | why |
 |---|---:|---:|---|---|
@@ -133,7 +133,7 @@ The second column is the measured idle and tool-using costs from section 3 times
 
 ## 7. Reproduce
 
-`node scripts/mcp-token-cost.mjs usage --last 20` · `raw-status` · `status-units` · `schema-mode --reps 3` · `offline` · `live` (8 sessions; add `--task report --suffix -r2` to repeat one task) · `sessions --last 20`. Outputs go to `out/mcp-token-cost/`; the pre-round numbers are in `out/mcp-token-cost/round1/`.
+`node scripts/mcp-token-cost.mjs offline` (four tasks both ways on smoke-size sims, tokenized) · `sessions --last 20` (reads session logs, read only) · `live` (fresh `claude -p` sessions; `--run NAME`) · `live-clean` (removes the `mcp-cost-*` test runs). Outputs go to `out/mcp-token-cost/`.
 
 ## Changes in this round (2026-10-07)
 

@@ -70,9 +70,8 @@ rate — how it does against the opponent archetypes it's *worst* against,
 not its average). Real-battle measurement found winning the lead exchange is
 roughly a 2.3–2.7x multiplier on win probability.
 
-As of the 2026-09-08 fitness restructure
-(`docs/plans/2026-09-08-fitness-restructure.md`) these three weights default
-to 0 (`DEFAULT_FITNESS_WEIGHTS` in `scripts/evolve.mjs` — plain winRate is
+These three weights default
+to 0 in `evolve.mjs` (`DEFAULT_FITNESS_WEIGHTS` in `src/evolve/fitness.js` — plain winRate is
 the only term unless a run opts in) and are exposed as CLI flags:
 `--snowball-weight`, `--closer-weight`, `--consistency-weight`. `--fitness
 classic` restores the plain win-rate metric outright; both scores are
