@@ -189,6 +189,10 @@ levels that mon up to 51 instead of 50 (see `buildPokemon` in
 `src/engine/harness.js`), which can raise its best-possible CP-1500 IV
 spread's stat product slightly.
 
+## GPU battles
+
+Battles run on an NVIDIA GPU by default; `--cpu-only` opts out and a missing GPU or `uv` falls back to the CPU with one log line. See [GPU](GPU).
+
 ## Performance: parallel battles (`--threads`)
 
 3v3 battles are CPU-bound and independent of each other, so they can run

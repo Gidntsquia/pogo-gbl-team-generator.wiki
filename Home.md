@@ -52,6 +52,10 @@ simulated battle runs pvpoke's own vendored engine code.
   launch, watch, stop, and resume runs.
 - **[MCP Server Token Costs](MCP-Server-Token-Costs)** — what the MCP server
   saves against doing the same work through Bash.
+- **[GPU](GPU)** — the CUDA battle engine that is on by default, `--cpu-only`, the
+  CPU fallback, and the measured speed.
+- **[GPU Experiments](GPU-Experiments)** — every GPU speed idea tried, with
+  measurements and verdicts.
 - **[Research](Research)** — the record of approaches tried and not adopted
   (Nash averaging, informativeness weights, Hoeffding races, Hyperband).
 
