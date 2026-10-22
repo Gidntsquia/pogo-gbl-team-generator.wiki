@@ -133,7 +133,7 @@ Warm s/gen over 30-gen runs, 3 interleaved runs per variant, default in every pa
 | lean 2 | 7.42 vs 9.50 (-2.08) | 0.92 | wins | same | s2, 2026-10-21, 11:11 EDT |
 | lean 3 | 6.86 vs 9.50 (-2.64) | 0.73 | wins | same | s2, 2026-10-21, 11:11 EDT |
 | lean 4 | 7.63 vs 9.50 (-1.87) | 0.85 | wins | same | s2, 2026-10-21, 11:11 EDT |
-| lean 2q | 8.28 vs 9.50 (-1.21) (s4: 8.35 vs 9.46, -1.11) | 1.28 (s4 0.82) | insufficient: 3 runs, needs 3 more (both sessions) | same | s2 and s4, 2026-10-21 |
+| lean 2q | 8.28 vs 9.50 (-1.21) (s4: 8.35 vs 9.46, -1.11) (s8: 9.15 vs 9.90, -0.75) | 1.28 (s4 0.82, s8 0.29) | s2 and s4 insufficient; s8 wins (0.75 > 0.10 + 0.29) | 3/3 runs 30/30 identical in s8 | s2 and s4, 2026-10-21; s8 2026-10-22 |
 | lean 5 | 7.24 vs 9.61 (-2.37) | 0.08 (default 0.20) | wins | same | s3, 2026-10-21, 13:31 EDT |
 | lean 6 | 6.50 vs 9.61 (-3.11) | 0.14 (default 0.20) | wins; top of the round 11 ranking (5.2 min saved per 100-gen run) | same | s3, 2026-10-21, 13:31 EDT |
 
@@ -210,7 +210,7 @@ With lean 6 a GPU step takes a few seconds, so the CPU workers (slow per battle)
 
 | candidate | measured | spread | verdict | proof | session date |
 |---|---|---|---|---|---|
-| (a) rerun of flagged rows beside the next launch | already how the executor works, so there is no serial version to compare | n/a | no change | n/a | n/a |
+| (a) flagged rows re-run beside the next launch (default) vs held until all launches return (`POGO_GPU_RERUN=after`) | 6.36 / 6.68 / 7.01 s/gen vs default 6.20 / 6.48 / 6.92 (+0.15); the standard run flags 0 rows | 0.65 (default 0.71) | no gain, stays default | 3/3 runs 30/30 identical | 2026-10-22 (s7, 15:38 ET) |
 | (b) host packing overlapped with the launch | not built | n/a | cut: no time | n/a | n/a |
 | (c) `POGO_GPU_CPU_BELOW=500` (steps under 500 battles run on CPU) | 6.20 / 6.33 / 6.43 s/gen vs 6.41, +0.09 | 0.23 | insufficient | checkpoints differ from the GPU-only run | 2026-10-22 |
 | (c) `POGO_GPU_CPU_BELOW=2000` | 29.81 / 35.74 / 25.50 s/gen, +23.94 | 10.24 | no gain | checkpoints differ | 2026-10-22 |
