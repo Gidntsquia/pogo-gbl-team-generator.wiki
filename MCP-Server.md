@@ -3,8 +3,9 @@
 Source: `mcp/server.mjs`, `mcp/server-extra.mjs`, `mcp/soft-stop.mjs`, `.mcp.json`. Section numbers refer to [RUNBOOK.md](https://github.com/Gidntsquia/pogo-gbl-team-generator/blob/main/RUNBOOK.md) in the repo. Why the server is set up this way, with measurements, is on [MCP Server Token Costs](MCP-Server-Token-Costs).
 
 `.mcp.json` registers two servers, `pogo-sim` and `pogo-sim-extra`, for Claude Code sessions in this folder only. `pogo-sim` has
-`"alwaysLoad": true`, so its tool schemas load inline on turn 1 (otherwise Claude Code defers
-every MCP tool behind a `ToolSearch` turn, whatever its size). `pogo-sim-extra` is off by default
+no `alwaysLoad` (dropped 2026-10-22), so Claude Code defers its tools behind a `ToolSearch` turn:
+only the tool names sit in context until a sim task loads them. Add `"alwaysLoad": true` to its
+entry to load the schemas inline on turn 1 instead (see MCP-Server-Token-Costs for when that pays). `pogo-sim-extra` is off by default
 via `disabledMcpjsonServers` in `.claude/settings.json`; to use it for a session, remove it
 from that list (or run `/mcp` and enable it). Every launch is detached, so closing the session
 never kills a sim.
@@ -13,7 +14,7 @@ never kills a sim.
 
 ## pogo-sim
 
-Always loaded. It holds the tools used in 4+ of the last 20 sessions, plus the run lifecycle tools.
+Deferred behind `ToolSearch`. It holds the tools used in 4+ of the last 20 sessions, plus the run lifecycle tools.
 
 | tool | RUNBOOK counterpart |
 |---|---|
