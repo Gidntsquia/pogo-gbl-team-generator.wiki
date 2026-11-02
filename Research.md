@@ -36,3 +36,15 @@ flags; halving is the adaptive version of this).
 
 Tried and dropped — full writeup, verdict, stop rule, and per-seed detail on the
 [Informativeness Weights](Informativeness-Weights) page.
+
+## Season-28 ladder optimisation
+
+Studies run against the 1000-team Season 28 ladder set (Oct 23 to Nov 2). Each page has the question, what was run, the result with 90 % ranges, and a verdict.
+
+| study | question | verdict | headline number | page |
+|---|---|---|---|---|
+| Held-out set | Can runs be scored on real ladder teams? | Accepted | 1000 teams, weight 1166, r_full 0.70 (interim) | [Ladder Held-Out Set](Ladder-Held-Out-Set) |
+| Recipe descent | Does a tuned recipe beat standard? | Inconclusive, standard kept | +0.16 pt, [-1.63, +2.17], 16 pairs | [Ladder Recipe Descent](Ladder-Recipe-Descent) |
+| Noise and compute | How noisy are runs; do longer runs help? | Knob tuning closed | bank top-1 sd 2.71 (n 29); gen2x +1.57, [-0.71, +3.62] | [Noise and Compute](Noise-and-Compute) |
+| Noise methods | Can the pick be made steadier? | Best of 8 not adopted | +1.36, [-0.34, +2.28], n 36 | [Noise Methods](Noise-Methods) |
+| Fitness crux | Does in-run fitness track the ladder? | Weakly; knobs open | r 0.24; oracle 64.59 vs 58.41 | [Fitness Ladder Crux](Fitness-Ladder-Crux) |

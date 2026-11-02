@@ -82,3 +82,13 @@ and it turns that video into the collection CSV this pipeline reads
 - Great League (default), Ultra League (`--cp 2500`), and pvpoke's cups
   (`--cup`) are supported end-to-end; the optional live usage snapshot is
   Great League only.
+
+## Season 28 ladder research
+
+- **[Ladder Held Out Set](Ladder-Held-Out-Set)** — the 1000 Season 28 test teams from VODs
+- **[Ladder Recipe Descent](Ladder-Recipe-Descent)** — factor screen, descent and race
+- **[Noise and Compute](Noise-and-Compute)** — run-to-run spread and longer runs
+- **[Noise Methods](Noise-Methods)** — ways to pick a steadier team
+- **[Fitness Ladder Crux](Fitness-Ladder-Crux)** — why in-run fitness tracks the ladder weakly
+
+The VOD scraper moved to [pogo-vod-team-scraper](https://github.com/Gidntsquia/pogo-vod-team-scraper).
